@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Tharun's Birthday Turf Session ⚡</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        input,
+        button,
+        select,
+        textarea {
+            -webkit-appearance: none;
+            appearance: none;
+            border-radius: 0;
+        }
+
+        :root {
+            --green: #00ff87;
+            --green-dim: #00cc6a;
+            --green-dark: #003d1f;
+            --black: #030303;
+            --surface: #0a0a0a;
+            --surface2: #111111;
+            --white: #f0f0f0;
+            --blue-glow: #0066ff;
+            --text-muted: #555;
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Barlow', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* CURSOR */
+        #cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s, height 0.25s, opacity 0.25s, background 0.25s;
+            opacity: 0.7;
+        }
+
+        #cursor-ring {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(0, 255, 135, 0.25);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--black);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--green-dim);
+        }
+
+        /* ===================== HERO ===================== */
+        #hero {
+            position: relative;
+            height: 100vh;
+            /* fallback */
+            height: 100dvh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: var(--black);
+        }
+
+        /* stadium lights */
+        .stadium-light {
+            position: absolute;
+            top: -20%;
+            width: 2px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), transparent);
+            transform-origin: top center;
+            opacity: 0;
+            filter: blur(0.5px);
+        }
+
+        .light-cone {
+            position: absolute;
+            top: -20%;
+            background: linear-gradient(to bottom, rgba(0, 255, 135, 0.04), transparent);
+            transform-origin: top center;
+            opacity: 0;
+            clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+        }
+
+        /* particles */
+        #particles-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        /* fog overlay */
+        .fog {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(0, 30, 10, 0.6), transparent);
+            pointer-events: none;
+        }
+
+        /* turf grid ground */
+        .turf-ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            z-index: 2;
+            background: linear-gradient(to top, rgba(0, 20, 8, 0.9), transparent);
+            overflow: hidden;
+        }
+
+        .turf-lines {
+            position: absolute;
+            inset: 0;
+            background-image:
+                repeating-linear-gradient(90deg, rgba(0, 255, 135, 0.06) 0px, rgba(0, 255, 135, 0.06) 1px, transparent 1px, transparent 80px),
+                repeating-linear-gradient(0deg, rgba(0, 255, 135, 0.04) 0px, rgba(0, 255, 135, 0.04) 1px, transparent 1px, transparent 60px);
+            perspective: 500px;
+            transform: rotateX(60deg);
+            transform-origin: bottom;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-sequence-line {
+            display: block;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.15em;
+            color: var(--white);
+            opacity: 0;
+            text-shadow: 0 0 40px rgba(0, 255, 135, 0.3);
+        }
+
+        .seq-small {
+            font-size: clamp(1rem, 3vw, 1.4rem);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .seq-mid {
+            font-size: clamp(1.8rem, 6vw, 3.5rem);
+        }
+
+        .seq-mid2 {
+            font-size: clamp(1.4rem, 4.5vw, 2.5rem);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 9vw, 7rem);
+            letter-spacing: 0.05em;
+            background: linear-gradient(135deg, #ffffff 0%, var(--green) 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            text-shadow: none;
+            filter: drop-shadow(0 0 30px rgba(0, 255, 135, 0.5));
+            line-height: 1;
+        }
+
+        .hero-sub {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+            letter-spacing: 0.4em;
+            color: var(--green);
+            opacity: 0;
+            margin-top: 16px;
+            font-weight: 300;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            opacity: 0;
+        }
+
+        .scroll-hint-label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.55em;
+            color: rgba(255, 255, 255, 0.35);
+            font-weight: 600;
+        }
+
+        .scroll-mouse {
+            width: 26px;
+            height: 42px;
+            border: 2px solid rgba(0, 255, 135, 0.5);
+            border-radius: 13px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 0 18px rgba(0, 255, 135, 0.15);
+        }
+
+        .scroll-mouse-dot {
+            width: 4px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 2px;
+            margin-top: 7px;
+            animation: mouseDot 1.8s ease-in-out infinite;
+            box-shadow: 0 0 8px var(--green);
+        }
+
+        @keyframes mouseDot {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            60% {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            61% {
+                opacity: 0;
+                transform: translateY(0);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scroll-arrows {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .scroll-arrow {
+            width: 10px;
+            height: 10px;
+            border-right: 2px solid var(--green);
+            border-bottom: 2px solid var(--green);
+            transform: rotate(45deg);
+            animation: arrowFade 1.8s ease-in-out infinite;
+        }
+
+        .scroll-arrow:nth-child(1) {
+            animation-delay: 0s;
+            opacity: 0.3;
+        }
+
+        .scroll-arrow:nth-child(2) {
+            animation-delay: 0.2s;
+            opacity: 0.6;
+        }
+
+        .scroll-arrow:nth-child(3) {
+            animation-delay: 0.4s;
+            opacity: 1;
+        }
+
+        @keyframes arrowFade {
+
+            0%,
+            100% {
+                opacity: 0.2;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ===================== SECTIONS COMMON ===================== */
+        section {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.5em;
+            color: var(--green);
+            font-weight: 600;
+            margin-bottom: 16px;
+            opacity: 0.8;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            letter-spacing: 0.05em;
+            line-height: 1;
+        }
+
+        /* ===================== ABOUT SECTION ===================== */
+        #about {
+            padding: 120px 5% 100px;
+            background: var(--black);
+        }
+
+        .about-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            margin-top: 60px;
+        }
+
+        .about-left .big-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            line-height: 0.95;
+            letter-spacing: 0.02em;
+        }
+
+        .about-left .big-text span {
+            color: var(--green);
+        }
+
+        .about-right p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.55);
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+
+        .about-right p strong {
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 60px;
+        }
+
+        .stat-block {
+            padding: 24px;
+            border: 1px solid rgba(0, 255, 135, 0.1);
+            background: rgba(0, 255, 135, 0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--green), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-block:hover::before {
+            opacity: 1;
+        }
+
+        .stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            color: var(--green);
+            letter-spacing: 0.05em;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            font-family: 'Barlow Condensed', sans-serif;
+        }
+
+        /* ===================== ACTIVITIES ===================== */
+        #activities {
+            padding: 100px 5%;
+            background: var(--surface);
+        }
+
+        .acts-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .acts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2px;
+            margin-top: 60px;
+        }
+
+        .act-card {
+            background: var(--black);
+            padding: 50px 40px;
+            position: relative;
+            overflow: hidden;
+            cursor: none;
+            transition: background 0.4s;
+        }
+
+        .act-card:hover {
+            background: rgba(0, 255, 135, 0.04);
+        }
+
+        .act-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 255, 135, 0.08), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .act-card:hover::after {
+            opacity: 1;
+        }
+
+        .act-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .act-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .act-desc {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.45);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        .act-number {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 5rem;
+            color: rgba(255, 255, 255, 0.04);
+            line-height: 1;
+        }
+
+        /* ===================== POLL SECTION ===================== */
+        #poll {
+            padding: 120px 5%;
+            background: var(--black);
+        }
+
+        .poll-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .poll-block {
+            margin-top: 60px;
+        }
+
+        .poll-q {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.3em;
+            color: var(--green);
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        /* DATE BUTTONS */
+        .date-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .multi-choice-msg {
+            margin-top: 24px;
+            padding: 24px;
+            border: 1px solid rgba(0, 255, 135, 0.2);
+            background: rgba(0, 255, 135, 0.04);
+            text-align: center;
+        }
+
+        .multi-choice-msg .mcm-big {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            letter-spacing: 0.08em;
+            color: var(--green);
+            margin-bottom: 8px;
+        }
+
+        .multi-choice-msg .mcm-sub {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .date-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            padding: 20px 10px;
+            cursor: none;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.05em;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s, background 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .date-btn .date-day {
+            font-size: 0.7rem;
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .date-btn .vote-count {
+            font-size: 0.75rem;
+            font-family: 'Barlow Condensed', sans-serif;
+            color: var(--green);
+            letter-spacing: 0.1em;
+            opacity: 0.7;
+        }
+
+        .date-btn.selected {
+            border-color: var(--green);
+            background: rgba(0, 255, 135, 0.08);
+            color: var(--green);
+        }
+
+        .date-btn.selected .date-day {
+            color: var(--green-dim);
+        }
+
+        .date-btn:hover {
+            border-color: rgba(0, 255, 135, 0.4);
+        }
+
+        .date-btn .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 255, 135, 0.2);
+            transform: scale(0);
+            animation: rippleAnim 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* TIME BUTTONS */
+        .time-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .time-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            padding: 30px 20px;
+            cursor: none;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.05em;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s, background 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .time-btn .time-label {
+            font-size: 0.75rem;
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: 0.25em;
+            color: var(--text-muted);
+        }
+
+        .time-btn .vote-bar-wrap {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            height: 3px;
+            margin-top: 8px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .time-btn .vote-bar {
+            height: 100%;
+            background: var(--green);
+            width: 0%;
+            transition: width 0.8s ease;
+            border-radius: 2px;
+        }
+
+        .time-btn .vote-pct {
+            font-size: 0.75rem;
+            font-family: 'Barlow Condensed', sans-serif;
+            color: var(--green);
+            letter-spacing: 0.1em;
+        }
+
+        .time-btn.selected {
+            border-color: var(--green);
+            background: rgba(0, 255, 135, 0.08);
+        }
+
+        .time-btn:hover {
+            border-color: rgba(0, 255, 135, 0.4);
+        }
+
+        .poll-note {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: 0.15em;
+            text-align: center;
+        }
+
+        .poll-submit {
+            display: block;
+            width: 100%;
+            margin-top: 32px;
+            padding: 20px;
+            background: var(--green);
+            color: var(--black);
+            border: none;
+            cursor: none;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.15em;
+            transition: background 0.3s, transform 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poll-submit:hover {
+            background: #00e87a;
+        }
+
+        .poll-submit:active {
+            transform: scale(0.99);
+        }
+
+        .poll-submit:disabled {
+            background: rgba(0, 255, 135, 0.2);
+            color: rgba(0, 0, 0, 0.3);
+            cursor: not-allowed;
+        }
+
+        /* NAME INPUT */
+        .name-input-wrap {
+            margin-top: 24px;
+        }
+
+        .name-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(0, 255, 135, 0.3);
+            color: var(--white);
+            padding: 16px 4px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 0.1em;
+            outline: none;
+            transition: border-color 0.3s;
+            caret-color: var(--green);
+        }
+
+        .name-input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .name-input:focus {
+            border-color: var(--green);
+        }
+
+        /* VOTER GREETING */
+        .voter-greeting {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            letter-spacing: 0.08em;
+            color: var(--green);
+            margin: 40px 0 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(0, 255, 135, 0.1);
+        }
+
+        .voter-greeting span {
+            color: var(--white);
+        }
+
+        /* VOTED CONFIRMATION */
+        .poll-voted-msg {
+            margin-top: 40px;
+            padding: 40px;
+            border: 1px solid rgba(0, 255, 135, 0.2);
+            background: rgba(0, 255, 135, 0.03);
+        }
+
+        .voted-check {
+            font-size: 2rem;
+            color: var(--green);
+            margin-bottom: 12px;
+        }
+
+        .poll-voted-msg h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.6rem, 4vw, 2.5rem);
+            letter-spacing: 0.08em;
+            color: var(--white);
+            margin-bottom: 16px;
+        }
+
+        .poll-voted-msg h3 span {
+            color: var(--green);
+        }
+
+        .voted-detail {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.95rem;
+            letter-spacing: 0.15em;
+            color: rgba(255, 255, 255, 0.45);
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .voted-detail strong {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        /* EDIT BUTTON */
+        .edit-vote-btn {
+            display: inline-block;
+            margin-top: 28px;
+            padding: 14px 36px;
+            background: transparent;
+            border: 1px solid rgba(0, 255, 135, 0.3);
+            color: var(--green);
+            cursor: none;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.3em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .edit-vote-btn:hover {
+            background: rgba(0, 255, 135, 0.08);
+            border-color: var(--green);
+        }
+
+
+        /* VOTER LOGS */
+        .voter-logs-section {
+            margin-top: 60px;
+        }
+
+        .voter-logs-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.4em;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .voter-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .voter-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            min-width: 120px;
+        }
+
+        .voter-card:hover {
+            border-color: rgba(0, 255, 135, 0.4);
+            background: rgba(0, 255, 135, 0.04);
+        }
+
+        .voter-card.expanded {
+            border-color: var(--green);
+            background: rgba(0, 255, 135, 0.06);
+            width: 100%;
+        }
+
+        .voter-card-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.08em;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .voter-card-name .vc-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            flex-shrink: 0;
+        }
+
+        .voter-card-details {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(0, 255, 135, 0.1);
+        }
+
+        .voter-card.expanded .voter-card-details {
+            display: block;
+        }
+
+        .voter-card-details p {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            color: rgba(255, 255, 255, 0.45);
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+
+        .voter-card-details p strong {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .voter-card-details .vc-edited {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            color: rgba(255, 255, 255, 0.25);
+            margin-top: 8px;
+        }
+
+        .voter-card-arrow {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 0.7rem;
+            color: var(--green);
+            opacity: 0.5;
+            transition: transform 0.3s;
+        }
+
+        .voter-card.expanded .voter-card-arrow {
+            transform: rotate(180deg);
+        }
+
+        .no-voters-yet {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            padding: 20px 0;
+        }
+
+        /* RESULTS LIVE */
+        .results-section {
+            margin-top: 60px;
+        }
+
+        .results-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.4em;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .result-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .result-label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.15em;
+            min-width: 120px;
+        }
+
+        .result-bar-wrap {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .result-bar {
+            height: 100%;
+            background: var(--green);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        .result-bar.leading {
+            background: var(--green);
+        }
+
+        .result-count {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            color: var(--green);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .result-leading-badge {
+            font-size: 0.65rem;
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: 0.2em;
+            color: var(--black);
+            background: var(--green);
+            padding: 2px 8px;
+            margin-left: 8px;
+        }
+
+        /* ===================== LOCATION ===================== */
+        #location {
+            padding: 120px 5%;
+            background: var(--surface);
+        }
+
+        .loc-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .loc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-top: 60px;
+            align-items: center;
+        }
+
+        .loc-map-visual {
+            position: relative;
+            height: 320px;
+            border: 1px solid rgba(0, 255, 135, 0.15);
+            background: var(--black);
+            overflow: hidden;
+        }
+
+        .map-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                repeating-linear-gradient(0deg, rgba(0, 255, 135, 0.05) 0, rgba(0, 255, 135, 0.05) 1px, transparent 1px, transparent 40px),
+                repeating-linear-gradient(90deg, rgba(0, 255, 135, 0.05) 0, rgba(0, 255, 135, 0.05) 1px, transparent 1px, transparent 40px);
+        }
+
+        .map-pin {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pin-icon {
+            width: 20px;
+            height: 20px;
+            background: var(--green);
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            box-shadow: 0 0 20px rgba(0, 255, 135, 0.6);
+            animation: pinPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pinPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(0, 255, 135, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(0, 255, 135, 1);
+            }
+        }
+
+        .pin-ring {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 1px solid rgba(0, 255, 135, 0.3);
+            border-radius: 50%;
+            animation: ringExpand 2s ease-out infinite;
+        }
+
+        .pin-ring:nth-child(2) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes ringExpand {
+            0% {
+                transform: scale(0.3);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .loc-venue-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            color: var(--green);
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .loc-info .venue-big {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            letter-spacing: 0.05em;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .loc-info .venue-addr {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.45);
+            line-height: 1.8;
+            font-weight: 300;
+            margin-bottom: 32px;
+        }
+
+        .loc-btns {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .loc-btn {
+            padding: 14px 28px;
+            border: none;
+            cursor: none;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .loc-btn.primary {
+            background: var(--green);
+            color: var(--black);
+        }
+
+        .loc-btn.primary:hover {
+            background: #00e87a;
+        }
+
+        .loc-btn.secondary {
+            background: transparent;
+            border: 1px solid rgba(0, 255, 135, 0.3);
+            color: var(--green);
+        }
+
+        .loc-btn.secondary:hover {
+            background: rgba(0, 255, 135, 0.08);
+        }
+
+        /* ===================== ENDING ===================== */
+        #ending {
+            padding: 160px 5% 120px;
+            background: var(--black);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ending-lights {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 300px;
+            background: radial-gradient(ellipse 60% 80% at 50% -20%, rgba(0, 255, 135, 0.06), transparent);
+            pointer-events: none;
+        }
+
+        .ending-inner {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .ending-line {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2rem, 7vw, 5rem);
+            letter-spacing: 0.05em;
+            line-height: 1.05;
+            opacity: 0;
+        }
+
+        .ending-line.dim {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .ending-line.bright {
+            color: var(--white);
+        }
+
+        .ending-line.green {
+            color: var(--green);
+        }
+
+        .cta-btn {
+            display: inline-block;
+            margin-top: 60px;
+            padding: 20px 60px;
+            background: var(--green);
+            color: var(--black);
+            border: none;
+            cursor: none;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 0.2em;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .cta-btn:hover {
+            background: #00e87a;
+            transform: scale(1.02);
+        }
+
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+
+        .cta-btn:hover::before {
+            transform: translateX(100%);
+        }
+
+        /* ===================== FOOTER ===================== */
+        footer {
+            padding: 30px 5%;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: 0.15em;
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media(max-width:768px) {
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .about-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .acts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .date-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .time-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .loc-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .loc-btns {
+                flex-direction: column;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+        }
+
+        @media(max-width:480px) {
+            .about-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .date-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* loading screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--black);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .loader-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.5em;
+            color: var(--green);
+            opacity: 0.6;
+        }
+
+        .loader-bar-wrap {
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .loader-bar {
+            height: 100%;
+            background: var(--green);
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        /* notification */
+        #notif {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            z-index: 9999;
+            padding: 16px 24px;
+            background: var(--green);
+            color: var(--black);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+
+        #notif.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        window.onerror = function (msg, url, line) {
+            if (msg.indexOf('Script error') > -1) return;
+            const err = document.createElement('div');
+            err.style.cssText = 'position:fixed;top:0;left:0;right:0;background:red;color:white;z-index:999999;padding:10px;font-family:sans-serif;font-size:12px;';
+            err.textContent = 'Error: ' + msg + ' (Line ' + line + ')';
+            document.body.appendChild(err);
+        };
+    </script>
+
+    <!-- LOADER -->
+    <div id="loader" onclick="this.style.display='none'; if(typeof startHero === 'function') startHero();">
+        <div class="loader-text">LOADING TURF SESSION</div>
+        <div class="loader-bar-wrap">
+            <div class="loader-bar" id="loaderBar"></div>
+        </div>
+        <div style="margin-top: 20px; font-size: 0.7rem; color: rgba(255,255,255,0.3); font-family: sans-serif;">TAP
+            ANYWHERE TO SKIP</div>
+    </div>
+
+    <!-- CURSOR -->
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- NOTIFICATION -->
+    <div id="notif" id="notif"></div>
+
+    <!-- =================== HERO =================== -->
+    <section id="hero">
+        <canvas id="particles-canvas"></canvas>
+
+        <!-- stadium lights -->
+        <div id="lights-container"></div>
+
+        <div class="turf-ground">
+            <div class="turf-lines"></div>
+        </div>
+        <div class="fog"></div>
+
+        <div class="hero-content">
+            <span class="hero-sequence-line seq-small" id="seq1">MAY 2026</span>
+            <span class="hero-sequence-line seq-mid" id="seq2">ONE NIGHT.</span>
+            <span class="hero-sequence-line seq-mid2" id="seq3">ONE TURF.</span>
+            <span class="hero-sequence-line seq-mid" id="seq4">ONE CRAZY BIRTHDAY.</span>
+            <h1 class="hero-title" id="heroTitle">THARUN'S<br />BIRTHDAY<br />TURF SESSION ⚡</h1>
+            <p class="hero-sub" id="heroSub">THE SQUAD. THE TURF. THE MEMORIES.</p>
+        </div>
+
+        <div class="scroll-hint" id="scrollHint">
+            <div class="scroll-mouse">
+                <div class="scroll-mouse-dot"></div>
+            </div>
+            <div class="scroll-arrows">
+                <div class="scroll-arrow"></div>
+                <div class="scroll-arrow"></div>
+                <div class="scroll-arrow"></div>
+            </div>
+            <span class="scroll-hint-label">SCROLL DOWN</span>
+        </div>
+    </section>
+
+    <!-- =================== ABOUT =================== -->
+    <section id="about">
+        <div class="about-inner">
+            <p class="section-label reveal-up">THE EVENT</p>
+            <div class="about-grid">
+                <div class="about-left reveal-left">
+                    <div class="big-text">SQUAD.<br />TURF.<br /><span>GLORY.</span></div>
+                </div>
+                <div class="about-right reveal-right">
+                    <p>It's not just a birthday. It's a <strong>statement</strong>. Tharun's turning up — and the whole
+                        squad's showing up with him.</p>
+                    <p>Two hours on the turf. One cake. A hundred memories. <strong>No excuses. No latecomers. No
+                            sitting out.</strong></p>
+                </div>
+            </div>
+            <div class="about-stats">
+                <div class="stat-block reveal-up">
+                    <div class="stat-num">2H</div>
+                    <div class="stat-label">TURF TIME</div>
+                </div>
+                <div class="stat-block reveal-up" style="transition-delay:0.1s">
+                    <div class="stat-num">1</div>
+                    <div class="stat-label">EPIC CAKE</div>
+                </div>
+                <div class="stat-block reveal-up" style="transition-delay:0.2s">
+                    <div class="stat-num">∞</div>
+                    <div class="stat-label">MEMORIES</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================== ACTIVITIES =================== -->
+    <section id="activities">
+        <div class="acts-inner">
+            <p class="section-label reveal-up">WHAT'S HAPPENING</p>
+            <h2 class="section-title reveal-up">THE LINEUP</h2>
+            <div class="acts-grid">
+                <div class="act-card reveal-up">
+                    <span class="act-icon">⚽</span>
+                    <div class="act-title">2 HOURS TURF</div>
+                    <p class="act-desc">Full-on game time. Teams, goals, sweat, and celebrations. Bring your A-game —
+                        everyone plays.</p>
+                    <span class="act-number">01</span>
+                </div>
+                <div class="act-card reveal-up" style="transition-delay:0.1s">
+                    <span class="act-icon">🎂</span>
+                    <div class="act-title">CAKE CUTTING</div>
+                    <p class="act-desc">Right on the turf. Squad gathered. Candles lit. The moment that makes it
+                        official.</p>
+                    <span class="act-number">02</span>
+                </div>
+                <div class="act-card reveal-up" style="transition-delay:0.15s">
+                    <span class="act-icon">👥</span>
+                    <div class="act-title">SQUAD MEETUP</div>
+                    <p class="act-desc">The whole gang in one place. The kind of energy that only happens when everyone
+                        shows up.</p>
+                    <span class="act-number">03</span>
+                </div>
+                <div class="act-card reveal-up" style="transition-delay:0.2s">
+                    <span class="act-icon">🔥</span>
+                    <div class="act-title">FULL FUN GUARANTEED</div>
+                    <p class="act-desc">No boring moments. No awkward silences. Just pure unfiltered birthday energy,
+                        start to finish.</p>
+                    <span class="act-number">04</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================== POLL =================== -->
+    <section id="poll">
+        <div class="poll-inner">
+            <p class="section-label reveal-up">MATCHDAY VOTING 🗳️</p>
+            <h2 class="section-title reveal-up">YOU DECIDE<br />THE DATE.</h2>
+            <p style="color:rgba(255,255,255,0.4);margin-top:16px;font-size:0.95rem;line-height:1.7;" class="reveal-up">
+                Pick every date that works for you. Pick your preferred time slot. Results are live.
+            </p>
+            <div class="multi-choice-msg reveal-up" style="margin-top:24px;">
+                <div class="mcm-big">⚡ THIS IS MULTIPLE CHOICE ⚡</div>
+                <div class="mcm-sub">SELECT ALL THE DATES YOU'RE COMFORTABLE WITH — PICK AS MANY AS YOU WANT!</div>
+            </div>
+
+            <!-- STEP 1: NAME INPUT -->
+            <div class="poll-block" id="nameStep">
+                <div style="margin-top:48px;">
+                    <p class="poll-q">FIRST — WHAT'S YOUR NAME?</p>
+                    <div class="name-input-wrap">
+                        <input type="text" id="voterName" class="name-input" placeholder="Enter your name..."
+                            maxlength="30" autocomplete="off" />
+                        <button class="poll-submit" id="nameNext" style="margin-top:16px;">NEXT — PICK YOUR DATES
+                            ⚡</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: VOTE FORM -->
+            <div class="poll-block" id="pollForm" style="display:none;">
+
+                <div class="voter-greeting" id="voterGreeting"></div>
+
+                <!-- DATE POLL -->
+                <div style="margin-bottom:48px;">
+                    <p class="poll-q">01 — WHICH DATES WORK FOR YOU? (SELECT ALL THAT APPLY)</p>
+                    <div class="date-grid" id="dateGrid">
+                        <button class="date-btn" data-date="May 24">
+                            <span class="date-day">SAT</span>MAY 24
+                            <span class="vote-count" id="dc-may24">0 votes</span>
+                        </button>
+                        <button class="date-btn" data-date="May 26">
+                            <span class="date-day">MON</span>MAY 26
+                            <span class="vote-count" id="dc-may26">0 votes</span>
+                        </button>
+                        <button class="date-btn" data-date="May 27">
+                            <span class="date-day">TUE</span>MAY 27
+                            <span class="vote-count" id="dc-may27">0 votes</span>
+                        </button>
+                        <button class="date-btn" data-date="May 28">
+                            <span class="date-day">WED</span>MAY 28
+                            <span class="vote-count" id="dc-may28">0 votes</span>
+                        </button>
+                        <button class="date-btn" data-date="May 29">
+                            <span class="date-day">THU</span>MAY 29
+                            <span class="vote-count" id="dc-may29">0 votes</span>
+                        </button>
+                        <button class="date-btn" data-date="May 30">
+                            <span class="date-day">FRI</span>MAY 30
+                            <span class="vote-count" id="dc-may30">0 votes</span>
+                        </button>
+                        <button class="date-btn" data-date="May 31">
+                            <span class="date-day">SAT</span>MAY 31
+                            <span class="vote-count" id="dc-may31">0 votes</span>
+                        </button>
+                    </div>
+                    <p class="poll-note">⚡ You can select MULTIPLE dates — pick all that work for you!</p>
+                </div>
+
+                <!-- TIME POLL -->
+                <div>
+                    <p class="poll-q">02 — WHAT'S YOUR PREFERRED TIME SLOT?</p>
+                    <div class="time-grid" id="timeGrid">
+                        <button class="time-btn" data-time="2PM-4PM">
+                            <span class="time-label">AFTERNOON SESSION</span>
+                            2 PM — 4 PM
+                            <div class="vote-bar-wrap">
+                                <div class="vote-bar" id="tb-2pm"></div>
+                            </div>
+                            <span class="vote-pct" id="tp-2pm">0%</span>
+                        </button>
+                        <button class="time-btn" data-time="6PM-8PM">
+                            <span class="time-label">EVENING SESSION</span>
+                            6 PM — 8 PM
+                            <div class="vote-bar-wrap">
+                                <div class="vote-bar" id="tb-6pm"></div>
+                            </div>
+                            <span class="vote-pct" id="tp-6pm">0%</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="poll-submit" id="submitPoll" style="margin-top:32px;">LOCK IN MY VOTE ⚡</button>
+            </div>
+
+            <!-- VOTED CONFIRMATION -->
+            <div class="poll-voted-msg" id="votedMsg" style="display:none;">
+                <div class="voted-check">✓</div>
+                <h3 id="votedName"></h3>
+                <p id="votedDates"></p>
+                <p id="votedTime"></p>
+                <button class="edit-vote-btn" id="editVote">EDIT MY VOTE ✎</button>
+            </div>
+
+            <!-- LIVE RESULTS -->
+            <div class="results-section reveal-up" id="liveResultsSection" style="display:none;">
+                <p class="results-title">— LIVE RESULTS —</p>
+                <p
+                    style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:0.25em;color:var(--text-muted);margin-bottom:16px;">
+                    DATES</p>
+                <div id="dateResults">
+                    <div class="result-row" id="rr-may24"><span class="result-label">MAY 24</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-may24"></div>
+                        </div>
+                        <span class="result-count" id="rc-may24">0</span>
+                    </div>
+                    <div class="result-row" id="rr-may26"><span class="result-label">MAY 26</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-may26"></div>
+                        </div>
+                        <span class="result-count" id="rc-may26">0</span>
+                    </div>
+                    <div class="result-row" id="rr-may27"><span class="result-label">MAY 27</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-may27"></div>
+                        </div>
+                        <span class="result-count" id="rc-may27">0</span>
+                    </div>
+                    <div class="result-row" id="rr-may28"><span class="result-label">MAY 28</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-may28"></div>
+                        </div>
+                        <span class="result-count" id="rc-may28">0</span>
+                    </div>
+                    <div class="result-row" id="rr-may29"><span class="result-label">MAY 29</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-may29"></div>
+                        </div>
+                        <span class="result-count" id="rc-may29">0</span>
+                    </div>
+                    <div class="result-row" id="rr-may30"><span class="result-label">MAY 30</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-may30"></div>
+                        </div>
+                        <span class="result-count" id="rc-may30">0</span>
+                    </div>
+                    <div class="result-row" id="rr-may31"><span class="result-label">MAY 31</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-may31"></div>
+                        </div>
+                        <span class="result-count" id="rc-may31">0</span>
+                    </div>
+                </div>
+                <p
+                    style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:0.25em;color:var(--text-muted);margin:24px 0 16px;">
+                    TIME SLOT</p>
+                <div id="timeResults">
+                    <div class="result-row"><span class="result-label">2 PM – 4 PM</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-t2pm"></div>
+                        </div><span class="result-count" id="rc-t2pm">0</span>
+                    </div>
+                    <div class="result-row"><span class="result-label">6 PM – 8 PM</span>
+                        <div class="result-bar-wrap">
+                            <div class="result-bar" id="rb-t6pm"></div>
+                        </div><span class="result-count" id="rc-t6pm">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VOTER LOGS -->
+            <div class="voter-logs-section reveal-up" id="voterLogsSection" style="display:none;">
+                <p class="voter-logs-title">— WHO'S IN —</p>
+                <div class="voter-cards" id="voterCards">
+                    <p class="no-voters-yet" id="noVotersMsg">No votes yet. Be the first! ⚡</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================== LOCATION =================== -->
+    <section id="location">
+        <div class="loc-inner">
+            <p class="section-label reveal-up">VENUE</p>
+            <h2 class="section-title reveal-up">FIND THE<br />BATTLEFIELD.</h2>
+            <div class="loc-grid">
+                <div class="loc-map-visual reveal-left">
+                    <div class="map-grid"></div>
+                    <div class="map-pin">
+                        <div class="pin-ring"></div>
+                        <div class="pin-ring"></div>
+                        <div class="pin-icon"></div>
+                    </div>
+                    <div class="loc-venue-name">SEG ARENA</div>
+                </div>
+                <div class="loc-info reveal-right">
+                    <div class="venue-big">SEG<br />ARENA</div>
+                    <p class="venue-addr">
+                        Rayampalayam Road,<br />
+                        Avinashi, Tiruppur,<br />
+                        Tamil Nadu 641654
+                    </p>
+                    <div class="loc-btns">
+                        <a href="https://maps.app.goo.gl/SzniXH7uv76gjEvv6?g_st=aw" target="_blank"
+                            class="loc-btn primary" id="mapsBtn">OPEN IN MAPS ↗</a>
+                        <button class="loc-btn secondary" id="copyAddr">COPY ADDRESS</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================== ENDING =================== -->
+    <section id="ending">
+        <div class="ending-lights"></div>
+        <div class="ending-inner">
+            <div class="ending-line dim" id="e1">COME FOR THE MATCH.</div>
+            <div class="ending-line bright" id="e2">STAY FOR THE MEMORIES.</div>
+            <div class="ending-line green" id="e3">BE THERE. NO EXCUSES. 😎</div>
+            <a href="https://maps.app.goo.gl/SzniXH7uv76gjEvv6?g_st=aw" target="_blank" class="cta-btn" id="ctaBtn">JOIN
+                THE TURF SESSION</a>
+        </div>
+    </section>
+
+    <footer>
+        <span>THARUN'S BIRTHDAY TURF SESSION ⚡ 2026</span>
+        <span>SEG ARENA — AVINASHI</span>
+    </footer>
+
+    <!-- FIREBASE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, increment, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCIrFSsx8Dg45HdlHGTqfK8i16zTfGvK5w",
+            authDomain: "tharun-birthday.firebaseapp.com",
+            projectId: "tharun-birthday",
+            storageBucket: "tharun-birthday.firebasestorage.app",
+            messagingSenderId: "846457072082",
+            appId: "1:846457072082:web:37af7c1c0f2fe8fb03000b",
+            measurementId: "G-HS6LSMFRK2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const VOTE_KEY = "tharun_bday_voted";
+        const NAME_KEY = "tharun_bday_name";
+        const DATES_KEY = "tharun_bday_dates";
+        const TIME_KEY = "tharun_bday_time";
+        const POLL_VERSION = "v2_may24_31";
+        const VERSION_KEY = "tharun_bday_version";
+
+        // ---- Init aggregate doc (reset old data on version change) ----
+        async function initDoc() {
+            try {
+                // Clear local storage if poll version changed
+                if (localStorage.getItem(VERSION_KEY) !== POLL_VERSION) {
+                    localStorage.removeItem(VOTE_KEY);
+                    localStorage.removeItem(NAME_KEY);
+                    localStorage.removeItem(DATES_KEY);
+                    localStorage.removeItem(TIME_KEY);
+                    localStorage.setItem(VERSION_KEY, POLL_VERSION);
+                }
+            } catch (e) { console.warn('localStorage restricted'); }
+
+            const ref = doc(db, "poll", "votes");
+            const snap = await getDoc(ref);
+            // Reset Firebase if doc doesn't have new dates
+            if (!snap.exists() || !snap.data().dates || !snap.data().dates["May 26"]) {
+                await setDoc(ref, {
+                    dates: { "May 24": 0, "May 26": 0, "May 27": 0, "May 28": 0, "May 29": 0, "May 30": 0, "May 31": 0 },
+                    times: { "2PM-4PM": 0, "6PM-8PM": 0 }
+                });
+            }
+        }
+
+        // ---- Live results listener ----
+        function startListener() {
+            onSnapshot(doc(db, "poll", "votes"), snap => {
+                if (snap.exists()) updateResultsUI(snap.data());
+            });
+            // Listen to voter logs
+            startLogsListener();
+        }
+
+        // ---- Voter logs listener ----
+        function startLogsListener() {
+            const logsRef = collection(db, "poll", "votes", "logs");
+            onSnapshot(logsRef, snap => {
+                // Get latest vote per person (by name)
+                const voterMap = {};
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.version !== POLL_VERSION) return; // Ignore old logs
+                    const name = (data.name || 'Unknown').toLowerCase();
+                    const ts = data.votedAt ? data.votedAt.toMillis() : 0;
+                    if (!voterMap[name] || ts > voterMap[name].ts) {
+                        voterMap[name] = { ...data, ts };
+                    }
+                });
+                renderVoterCards(Object.values(voterMap));
+            });
+        }
+
+        // ---- Render voter name cards ----
+        function renderVoterCards(voters) {
+            const container = document.getElementById('voterCards');
+            const noMsg = document.getElementById('noVotersMsg');
+            if (voters.length === 0) {
+                noMsg.style.display = 'block';
+                return;
+            }
+            noMsg.style.display = 'none';
+            // Keep existing expanded states
+            const expandedNames = new Set();
+            container.querySelectorAll('.voter-card.expanded').forEach(c => {
+                expandedNames.add(c.dataset.voter);
+            });
+            // Clear old cards (keep noMsg)
+            container.querySelectorAll('.voter-card').forEach(c => c.remove());
+            // Sort alphabetically
+            voters.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            voters.forEach(v => {
+                const card = document.createElement('div');
+                card.className = 'voter-card';
+                card.dataset.voter = (v.name || '').toLowerCase();
+                if (expandedNames.has(card.dataset.voter)) card.classList.add('expanded');
+                const dates = Array.isArray(v.dates) ? v.dates.join(', ') : (v.dates || 'None');
+                const timeDisplay = v.time === '2PM-4PM' ? '2 PM – 4 PM' : v.time === '6PM-8PM' ? '6 PM – 8 PM' : (v.time || 'Not selected');
+                const editedNote = v.isEdit ? '<p class="vc-edited">✎ EDITED THEIR VOTE</p>' : '';
+                card.innerHTML = `
+                    <div class="voter-card-name"><span class="vc-dot"></span>${(v.name || 'Unknown').toUpperCase()}</div>
+                    <span class="voter-card-arrow">▼</span>
+                    <div class="voter-card-details">
+                        <p>📅 DATES: <strong>${dates || 'None selected'}</strong></p>
+                        <p>⏰ TIME: <strong>${timeDisplay}</strong></p>
+                        ${editedNote}
+                    </div>
+                `;
+                card.addEventListener('click', () => card.classList.toggle('expanded'));
+                container.appendChild(card);
+            });
+        }
+
+        // ---- Update results bars + counts ----
+        function updateResultsUI(data) {
+            const dates = data.dates || {};
+            const times = data.times || {};
+            const dateMap = { "May 24": "may24", "May 26": "may26", "May 27": "may27", "May 28": "may28", "May 29": "may29", "May 30": "may30", "May 31": "may31" };
+            const totalD = Object.values(dates).reduce((a, b) => a + b, 0) || 1;
+            let maxD = 0, maxDKey = "";
+            Object.entries(dates).forEach(([d, v]) => { if (v > maxD) { maxD = v; maxDKey = d; } });
+
+            Object.entries(dates).forEach(([d, v]) => {
+                const k = dateMap[d]; if (!k) return;
+                const dc = document.getElementById(`dc-${k}`);
+                if (dc) dc.textContent = v + (v === 1 ? " vote" : " votes");
+                const rb = document.getElementById(`rb-${k}`);
+                if (rb) { rb.style.width = ((v / totalD) * 100) + '%'; rb.classList.toggle('leading', d === maxDKey && v > 0); }
+                const rc = document.getElementById(`rc-${k}`);
+                if (rc) rc.textContent = v;
+                const row = document.getElementById(`rr-${k}`);
+                if (row) {
+                    const old = row.querySelector('.result-leading-badge'); if (old) old.remove();
+                    if (d === maxDKey && v > 0) { const b = document.createElement('span'); b.className = 'result-leading-badge'; b.textContent = 'LEADING'; row.appendChild(b); }
+                }
+            });
+
+            const t2 = times["2PM-4PM"] || 0, t6 = times["6PM-8PM"] || 0, totalT = (t2 + t6) || 1;
+            const p2 = Math.round((t2 / totalT) * 100), p6 = Math.round((t6 / totalT) * 100);
+            document.getElementById('tb-2pm').style.width = p2 + '%';
+            document.getElementById('tb-6pm').style.width = p6 + '%';
+            document.getElementById('tp-2pm').textContent = p2 + '%';
+            document.getElementById('tp-6pm').textContent = p6 + '%';
+            document.getElementById('rb-t2pm').style.width = p2 + '%';
+            document.getElementById('rb-t6pm').style.width = p6 + '%';
+            document.getElementById('rc-t2pm').textContent = t2;
+            document.getElementById('rc-t6pm').textContent = t6;
+        }
+
+        // ---- Submit vote to aggregate + individual log ----
+        async function submitVote(name, dates, time, isEdit, oldDates, oldTime) {
+            const voteRef = doc(db, "poll", "votes");
+            const updates = {};
+
+            if (isEdit) {
+                // Subtract old votes first
+                oldDates.forEach(d => { updates[`dates.${d}`] = increment(-1); });
+                if (oldTime) updates[`times.${oldTime}`] = increment(-1);
+            }
+
+            // Add new votes
+            dates.forEach(d => { updates[`dates.${d}`] = increment(1); });
+            if (time) updates[`times.${time}`] = increment(1);
+
+            await updateDoc(voteRef, updates);
+
+            // Log individual vote entry — visible in Firestore console
+            await addDoc(collection(db, "poll", "votes", "logs"), {
+                name: name,
+                dates: dates,
+                time: time || "Not selected",
+                isEdit: isEdit,
+                votedAt: serverTimestamp(),
+                device: navigator.userAgent.substring(0, 80),
+                version: POLL_VERSION
+            });
+        }
+
+        // ---- Show personalized confirmation ----
+        function showConfirmation(name, dates, time) {
+            document.getElementById('nameStep').style.display = 'none';
+            document.getElementById('pollForm').style.display = 'none';
+            document.getElementById('votedMsg').style.display = 'block';
+            document.getElementById('liveResultsSection').style.display = 'block';
+            document.getElementById('voterLogsSection').style.display = 'block';
+
+            document.getElementById('votedName').innerHTML =
+                `<span style="color:var(--green)">${name.toUpperCase()}</span>, YOUR VOTE IS LOCKED ✓`;
+
+            const datesEl = document.getElementById('votedDates');
+            datesEl.className = 'voted-detail';
+            datesEl.innerHTML = dates.length > 0
+                ? `📅 DATES: <strong>${dates.join(', ')}</strong>`
+                : `📅 DATES: <strong>None selected</strong>`;
+
+            const timeEl = document.getElementById('votedTime');
+            timeEl.className = 'voted-detail';
+            timeEl.innerHTML = time
+                ? `⏰ TIME: <strong>${time === '2PM-4PM' ? '2 PM – 4 PM' : '6 PM – 8 PM'}</strong>`
+                : `⏰ TIME: <strong>Not selected</strong>`;
+        }
+
+        // ---- Save to localStorage ----
+        function saveLocally(name, dates, time) {
+            try {
+                localStorage.setItem(VOTE_KEY, "true");
+                localStorage.setItem(NAME_KEY, name);
+                localStorage.setItem(DATES_KEY, JSON.stringify(dates));
+                localStorage.setItem(TIME_KEY, time || "");
+            } catch (e) { }
+        }
+
+        function clearLocal() {
+            try {
+                localStorage.removeItem(VOTE_KEY);
+                localStorage.removeItem(NAME_KEY);
+                localStorage.removeItem(DATES_KEY);
+                localStorage.removeItem(TIME_KEY);
+            } catch (e) { }
+        }
+
+        function hasVoted() {
+            try { return localStorage.getItem(VOTE_KEY) === "true"; }
+            catch (e) { return false; }
+        }
+
+        // ---- Setup poll UI ----
+        function setupPoll() {
+            // If already voted — skip to confirmation
+            if (hasVoted()) {
+                let name = "Friend", dates = [], time = "";
+                try {
+                    name = localStorage.getItem(NAME_KEY) || "Friend";
+                    dates = JSON.parse(localStorage.getItem(DATES_KEY) || "[]");
+                    time = localStorage.getItem(TIME_KEY) || "";
+                } catch (e) { }
+                document.getElementById('nameStep').style.display = 'none';
+                showConfirmation(name, dates, time);
+            }
+
+            // Name → Next
+            document.getElementById('nameNext').addEventListener('click', () => {
+                const name = document.getElementById('voterName').value.trim();
+                if (!name) { showNotif('Enter your name first!'); return; }
+                document.getElementById('nameStep').style.display = 'none';
+                document.getElementById('pollForm').style.display = 'block';
+                document.getElementById('voterGreeting').innerHTML =
+                    `YO <span>${name.toUpperCase()}</span>, PICK YOUR DATES 👇`;
+            });
+
+            // Enter key on name input
+            document.getElementById('voterName').addEventListener('keydown', e => {
+                if (e.key === 'Enter') document.getElementById('nameNext').click();
+            });
+
+            // Date buttons — multi select
+            document.querySelectorAll('.date-btn').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    this.classList.toggle('selected');
+                    const r = document.createElement('span'); r.className = 'ripple';
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    r.style.width = r.style.height = size + 'px';
+                    r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                    r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                    this.appendChild(r); setTimeout(() => r.remove(), 700);
+                });
+            });
+
+            // Time buttons — single select
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+
+            // Submit vote
+            document.getElementById('submitPoll').addEventListener('click', async function () {
+                let name = document.getElementById('voterName').value.trim() || "Friend";
+                try { name = localStorage.getItem(NAME_KEY) || name; } catch (e) { }
+
+                const selDates = [...document.querySelectorAll('.date-btn.selected')].map(b => b.dataset.date);
+                const selTimeBtn = document.querySelector('.time-btn.selected');
+                const selTime = selTimeBtn ? selTimeBtn.dataset.time : "";
+
+                if (!selTime) { showNotif('⚠️ You must select a TIME SLOT before voting!'); return; }
+                if (selDates.length === 0) { showNotif('⚠️ Pick at least one date!'); return; }
+
+                this.disabled = true; this.textContent = 'SUBMITTING...';
+
+                const isEdit = hasVoted();
+                let oldDates = [], oldTime = "";
+                try {
+                    oldDates = isEdit ? JSON.parse(localStorage.getItem(DATES_KEY) || "[]") : [];
+                    oldTime = isEdit ? (localStorage.getItem(TIME_KEY) || "") : "";
+                } catch (e) { }
+
+                try {
+                    await submitVote(name, selDates, selTime, isEdit, oldDates, oldTime);
+                    saveLocally(name, selDates, selTime);
+                    showConfirmation(name, selDates, selTime);
+                    showNotif(isEdit ? 'Vote updated! ✓' : 'Vote locked in! ⚡');
+                } catch (err) {
+                    console.error(err);
+                    this.disabled = false; this.textContent = 'LOCK IN MY VOTE ⚡';
+                    showNotif('Error submitting. Try again.');
+                }
+            });
+
+            // Edit vote button
+            document.getElementById('editVote').addEventListener('click', () => {
+                let name = "", dates = [], time = "";
+                try {
+                    name = localStorage.getItem(NAME_KEY) || "";
+                    dates = JSON.parse(localStorage.getItem(DATES_KEY) || "[]");
+                    time = localStorage.getItem(TIME_KEY) || "";
+                } catch (e) { }
+
+                // Restore selections
+                document.querySelectorAll('.date-btn').forEach(b => {
+                    b.classList.toggle('selected', dates.includes(b.dataset.date));
+                });
+                document.querySelectorAll('.time-btn').forEach(b => {
+                    b.classList.toggle('selected', b.dataset.time === time);
+                });
+                document.getElementById('voterName').value = name;
+                document.getElementById('voterGreeting').innerHTML =
+                    `UPDATING YOUR VOTE, <span>${name.toUpperCase()}</span> 👇`;
+
+                document.getElementById('votedMsg').style.display = 'none';
+                document.getElementById('nameStep').style.display = 'none';
+                document.getElementById('liveResultsSection').style.display = 'none';
+                document.getElementById('voterLogsSection').style.display = 'none';
+                document.getElementById('pollForm').style.display = 'block';
+
+                const btn = document.getElementById('submitPoll');
+                btn.disabled = false; btn.textContent = 'UPDATE MY VOTE ⚡';
+            });
+        }
+
+        function showNotif(msg) {
+            const n = document.getElementById('notif');
+            n.textContent = msg; n.classList.add('show');
+            setTimeout(() => n.classList.remove('show'), 3000);
+        }
+
+        // Boot
+        initDoc().then(() => { startListener(); setupPoll(); });
+
+        // Copy address
+        document.getElementById('copyAddr').addEventListener('click', () => {
+            navigator.clipboard.writeText('SEG Arena, Rayampalayam Road, Avinashi, Tiruppur, Tamil Nadu 641654');
+            showNotif('Address copied! 📍');
+        });
+        document.getElementById('mapsBtn').style.cursor = 'none';
+    </script>
+
+    <!-- GSAP ANIMATIONS -->
+    <script>
+        try { if (typeof gsap !== 'undefined') gsap.registerPlugin(ScrollTrigger); } catch (e) { }
+
+        // ---- LOADER ----
+        let loadPct = 0;
+        let loaderHidden = false;
+        const loaderBar = document.getElementById('loaderBar');
+
+        function hideLoader() {
+            if (loaderHidden) return;
+            loaderHidden = true;
+            clearInterval(loaderInterval);
+            loaderBar.style.width = '100%';
+
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                if (!loader) return;
+                try {
+                    if (typeof gsap !== 'undefined') {
+                        gsap.to(loader, {
+                            opacity: 0, duration: 0.8, onComplete: () => {
+                                loader.style.display = 'none';
+                                startHero();
+                            }
+                        });
+                    } else {
+                        loader.style.display = 'none';
+                        startHero();
+                    }
+                } catch (e) {
+                    loader.style.display = 'none';
+                    startHero();
+                }
+            }, 300);
+        }
+
+        const loaderInterval = setInterval(() => {
+            loadPct += Math.random() * 15;
+            if (loadPct >= 100) {
+                loadPct = 100;
+                hideLoader();
+            } else {
+                loaderBar.style.width = loadPct + '%';
+            }
+        }, 120);
+
+        window.addEventListener('load', hideLoader);
+        setTimeout(hideLoader, 2500); // 2.5s absolute fallback
+
+        // ---- CURSOR ----
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-ring');
+        let mx = 0, my = 0, rx = 0, ry = 0, cursorVisible = false;
+        cursor.style.opacity = '0'; ring.style.opacity = '0';
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX; my = e.clientY;
+            cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+            if (!cursorVisible) { cursorVisible = true; cursor.style.opacity = '0.8'; ring.style.opacity = '1'; }
+        });
+        document.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; ring.style.opacity = '0'; cursorVisible = false; });
+        (function animRing() { rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animRing); })();
+        document.querySelectorAll('button,a,.act-card,.stat-block').forEach(el => {
+            el.addEventListener('mouseenter', () => { cursor.style.width = '18px'; cursor.style.height = '18px'; ring.style.width = '52px'; ring.style.height = '52px'; ring.style.borderColor = 'rgba(0,255,135,0.5)'; });
+            el.addEventListener('mouseleave', () => { cursor.style.width = '8px'; cursor.style.height = '8px'; ring.style.width = '32px'; ring.style.height = '32px'; ring.style.borderColor = 'rgba(0,255,135,0.25)'; });
+        });
+
+        // ---- PARTICLES ----
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let W, H, particles = [];
+        function resizeCanvas() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+        resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+        function createParticle() { return { x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + 0.3, vx: (Math.random() - 0.5) * 0.3, vy: -Math.random() * 0.4 - 0.1, alpha: Math.random() * 0.5 + 0.1, }; }
+        for (let i = 0; i < 120; i++)particles.push(createParticle());
+        function animParticles() {
+            ctx.clearRect(0, 0, W, H);
+            particles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.0008;
+                if (p.alpha <= 0 || p.y < 0) particles[i] = createParticle();
+                ctx.save(); ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = '#00ff87'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            });
+            requestAnimationFrame(animParticles);
+        }
+        animParticles();
+
+        // ---- STADIUM LIGHTS ----
+        function buildLights() {
+            const container = document.getElementById('lights-container');
+            container.innerHTML = '';
+            const count = 8;
+            for (let i = 0; i < count; i++) {
+                const pct = (i / (count - 1)) * 100;
+                const line = document.createElement('div'); line.className = 'stadium-light';
+                line.style.cssText = `left:${pct}%;height:${60 + Math.random() * 30}vh;top:-10%;opacity:0;`;
+                const cone = document.createElement('div'); cone.className = 'light-cone';
+                cone.style.cssText = `left:calc(${pct}% - 100px);width:200px;height:${50 + Math.random() * 20}vh;top:-5%;opacity:0;`;
+                container.appendChild(line); container.appendChild(cone);
+            }
+        }
+        buildLights();
+
+        // ---- HERO SEQUENCE ----
+        function startHero() {
+            try {
+                if (typeof gsap === 'undefined') throw new Error("GSAP missing");
+                const tl = gsap.timeline();
+
+                // lights on
+                tl.to('.stadium-light', { opacity: () => Math.random() * 0.6 + 0.2, duration: 1.5, stagger: 0.15, ease: 'power2.in' })
+                    .to('.light-cone', { opacity: () => Math.random() * 0.4 + 0.1, duration: 1.5, stagger: 0.15, ease: 'power2.in' }, '-=1.2')
+
+                    // text sequence
+                    .to('#seq1', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.5')
+                    .from('#seq1', { y: 30, duration: 0.6 }, '-=0.6')
+                    .to('#seq1', { opacity: 0, duration: 0.3 }, '>0.8')
+
+                    .to('#seq2', { opacity: 1, duration: 0.5, ease: 'power2.out' }, '>')
+                    .from('#seq2', { scale: 0.85, duration: 0.5 }, '-=0.5')
+                    .to('#seq2', { opacity: 0, duration: 0.3 }, '>0.7')
+
+                    .to('#seq3', { opacity: 1, duration: 0.5, ease: 'power2.out' }, '>')
+                    .from('#seq3', { y: 20, duration: 0.5 }, '-=0.5')
+                    .to('#seq3', { opacity: 0, duration: 0.3 }, '>0.6')
+
+                    .to('#seq4', { opacity: 1, duration: 0.5, ease: 'power2.out' }, '>')
+                    .from('#seq4', { scale: 1.1, duration: 0.5 }, '-=0.5')
+                    .to('#seq4', { opacity: 0, duration: 0.4 }, '>0.7')
+
+                    // big title
+                    .to('#heroTitle', { opacity: 1, duration: 0.8, ease: 'power3.out' }, '>')
+                    .from('#heroTitle', { scale: 0.7, filter: 'blur(20px)', duration: 1 }, '-=0.8')
+                    .to('#heroSub', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.3')
+                    .from('#heroSub', { y: 20, duration: 0.6 }, '-=0.6')
+                    .to('#scrollHint', { opacity: 1, duration: 0.6, ease: 'power2.out' }, '>0.5');
+            } catch (e) {
+                console.warn("Hero animation fallback:", e);
+                const els = document.querySelectorAll('.stadium-light, .light-cone, .hero-sequence-line, .hero-title, .hero-sub, .scroll-hint');
+                els.forEach(el => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'none';
+                    el.style.filter = 'none';
+                });
+            }
+        }
+
+        // ---- MAGNETIC HOVER on act-cards ----
+        document.querySelectorAll('.act-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+                card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+            });
+        });
+
+        // ---- LENIS SMOOTH SCROLL ----
+        try {
+            if (typeof Lenis !== 'undefined') {
+                const lenis = new Lenis({ lerp: 0.08, smooth: true });
+                if (typeof ScrollTrigger !== 'undefined') lenis.on('scroll', ScrollTrigger.update);
+                if (typeof gsap !== 'undefined') {
+                    gsap.ticker.add(t => lenis.raf(t * 1000));
+                    gsap.ticker.lagSmoothing(0);
+                }
+            }
+        } catch (e) { console.warn("Lenis error:", e); }
+
+        // ---- SCROLL REVEALS ----
+        if (typeof gsap !== 'undefined') {
+            gsap.utils.toArray('.reveal-up').forEach(el => {
+                gsap.fromTo(el, { y: 50, opacity: 0 }, {
+                    y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
+                    scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+                });
+            });
+            gsap.utils.toArray('.reveal-left').forEach(el => {
+                gsap.fromTo(el, { x: -60, opacity: 0 }, {
+                    x: 0, opacity: 1, duration: 1, ease: 'power3.out',
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+            gsap.utils.toArray('.reveal-right').forEach(el => {
+                gsap.fromTo(el, { x: 60, opacity: 0 }, {
+                    x: 0, opacity: 1, duration: 1, ease: 'power3.out',
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // ---- ENDING LINES ----
+            ['#e1', '#e2', '#e3'].forEach((id, i) => {
+                gsap.fromTo(id, { y: 40, opacity: 0 }, {
+                    y: 0, opacity: 1, duration: 0.8, ease: 'power3.out',
+                    delay: i * 0.15,
+                    scrollTrigger: { trigger: '#ending', start: 'top 75%', toggleActions: 'play none none none' }
+                });
+            });
+            gsap.fromTo('#ctaBtn', { y: 30, opacity: 0 }, {
+                y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: 0.5,
+                scrollTrigger: { trigger: '#ending', start: 'top 70%', toggleActions: 'play none none none' }
+            });
+
+            // ---- PARALLAX HERO ----
+            gsap.to('#hero .turf-ground', {
+                yPercent: 30, ease: 'none',
+                scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+            });
+            gsap.to('#hero .fog', {
+                opacity: 0.2, ease: 'none',
+                scrollTrigger: { trigger: '#hero', start: 'top top', end: '50% top', scrub: true }
+            });
+        }
+    </script>
+</body>
+
+</html>
